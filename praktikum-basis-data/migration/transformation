@@ -1,1 +1,25 @@
+Aturan Transformasi Data (MySQL ke MongoDB)
 
+Proses pembersihan dan penyesuaian struktur data dari 3 tabel terpilih database db_biznusa (transaksi, pembayaran, dan staf_umkm) sebelum dimuat ke koleksi transaksi di MongoDB:
+
+Penghapusan Kolom Sensitif & Atribut Tidak Relevan:
+
+Kolom kredensial dan data pribadi pada tabel staf_umkm (seperti username, password, no_hp, alamat, maupun id_owner) tidak ikut diekspor maupun dimuat ke MongoDB demi keamanan dan efisiensi ukuran dokumen.
+
+Hanya atribut identitas ringkas staf (id_staf dan nama_staf) yang dipertahankan untuk keperluan tampilan laporan riwayat transaksi.
+
+Konversi Tipe Data Fisik Relasional ke BSON:
+
+id_transaksi, id_staf, id_pembayaran, metode_bayar, status_pembayaran, dan nama_staf dikonversi dan disimpan sebagai tipe String BSON.
+
+total_transaksi (DECIMAL/INT pada MySQL) dikonversi menjadi tipe numerik Number (Int32/Double) agar dapat langsung dihitung menggunakan operator agregasi $sum pada Aggregation Pipeline.
+
+tanggal_transaksi (DATETIME pada MySQL) disimpan dalam format string ISO timestamp ("YYYY-MM-DD HH:mm:ss") atau tipe BSON Date (ISODate()) untuk memudahkan pengurutan kronologis.
+
+Pengenal internal dokumen menggunakan _id bertipe ObjectId yang dibangkitkan otomatis oleh MongoDB, sementara id_transaksi dikunci menggunakan Unique Index (uq_id_transaksi).
+
+Transformasi Foreign Key Menjadi Embedded Document (Denormalisasi):
+
+Relasi Foreign Key id_staf pada tabel transaksi tidak disimpan sebagai kolom referensi datar, melainkan diubah menjadi objek bersarang (nested object) staf: { id_staf, nama_staf } di dalam dokumen transaksi (5 sub-dokumen tersemat).
+
+Relasi Foreign Key id_transaksi pada tabel pembayaran (yang semula terpisah pada tabel pembayaran) digabungkan langsung menjadi objek bersarang pembayaran: { id_pembayaran, metode_bayar, status_pembayaran } di dalam dokumen transaksi (5 sub-dokumen tersemat), sehingga seluruh informasi transaksi terbaca dalam satu dokumen utuh tanpa operasi $lookup atau JOIN 3 tabel.
