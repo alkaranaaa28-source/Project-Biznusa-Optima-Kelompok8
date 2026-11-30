@@ -1,0 +1,11 @@
+db.transaksi.aggregate([
+  { $match: { "pembayaran.status_pembayaran": "Lunas" } },
+  {
+    $group: {
+      _id: "$staf.nama_staf",
+      jumlah_transaksi: { $sum: 1 },
+      total_omzet: { $sum: "$total_transaksi" }
+    }
+  },
+  { $sort: { total_omzet: -1 } }
+])
