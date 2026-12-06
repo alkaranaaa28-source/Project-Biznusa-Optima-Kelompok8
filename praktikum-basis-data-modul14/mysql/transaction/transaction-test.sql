@@ -1,3 +1,5 @@
+USE db_biznusa;
+
 -- 1. Transaksi berhasil (UPDATE + COMMIT)
 SELECT * FROM pembayaran WHERE id_pembayaran = 'PB002';
 START TRANSACTION;
