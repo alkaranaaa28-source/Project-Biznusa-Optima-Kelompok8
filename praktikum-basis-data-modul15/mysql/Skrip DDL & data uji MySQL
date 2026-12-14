@@ -1,1 +1,79 @@
+CREATE DATABASE IF NOT EXISTS db_biznusa;
 
+USE db_biznusa;
+
+CREATE TABLE owner_umkm (
+    id_owner VARCHAR(10) PRIMARY KEY,
+    nama_owner VARCHAR(100) NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE staf_umkm (
+    id_staf VARCHAR(10) PRIMARY KEY,
+    nama_staf VARCHAR(100) NOT NULL,
+    id_owner VARCHAR(10),
+
+    FOREIGN KEY (id_owner)
+        REFERENCES owner_umkm(id_owner)
+) ENGINE=InnoDB;
+
+CREATE TABLE transaksi (
+    id_transaksi VARCHAR(10) PRIMARY KEY,
+    total_transaksi DECIMAL(15,2) NOT NULL,
+    id_staf VARCHAR(10) NOT NULL,
+
+    FOREIGN KEY (id_staf)
+        REFERENCES staf_umkm(id_staf)
+) ENGINE=InnoDB;
+
+CREATE TABLE pembayaran (
+    id_pembayaran VARCHAR(10) PRIMARY KEY,
+    status_pembayaran VARCHAR(30) NOT NULL,
+    id_transaksi VARCHAR(10) NOT NULL,
+
+    FOREIGN KEY (id_transaksi)
+        REFERENCES transaksi(id_transaksi)
+) ENGINE=InnoDB;
+
+USE db_biznusa;
+
+INSERT INTO owner_umkm
+(id_owner, nama_owner)
+VALUES
+('OW001', 'Bu Yuyun Winarti');
+
+INSERT INTO staf_umkm
+(id_staf, nama_staf, id_owner)
+VALUES
+('ST001', 'Andi Pratama', 'OW001');
+
+INSERT INTO transaksi
+(id_transaksi, total_transaksi, id_staf)
+VALUES
+('TR004', 200000, 'ST001');
+
+INSERT INTO pembayaran
+(id_pembayaran, status_pembayaran, id_transaksi)
+VALUES
+('PB004', 'Belum Lunas', 'TR004');
+
+
+SELECT * FROM transaksi;
+
+SELECT
+    transaksi.id_transaksi,
+    transaksi.total_transaksi,
+    staf_umkm.nama_staf
+FROM transaksi
+JOIN staf_umkm
+ON transaksi.id_staf = staf_umkm.id_staf;
+
+SELECT
+    transaksi.id_transaksi,
+    transaksi.total_transaksi,
+    staf_umkm.nama_staf,
+    pembayaran.status_pembayaran
+FROM transaksi
+JOIN staf_umkm
+ON transaksi.id_staf = staf_umkm.id_staf
+JOIN pembayaran
+ON transaksi.id_transaksi = pembayaran.id_transaksi;
