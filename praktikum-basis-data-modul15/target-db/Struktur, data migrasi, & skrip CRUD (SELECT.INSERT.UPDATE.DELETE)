@@ -1,1 +1,81 @@
+use db_biznusa;
 
+db.transaksi.insertOne({
+
+    _id: "TR004",
+
+    id_transaksi: "TR004",
+
+    total_transaksi: 200000,
+
+    staf: {
+
+        id_staf: "ST001",
+
+        nama_staf: "Andi Pratama",
+
+        owner: {
+
+            id_owner: "OW001",
+
+            nama_owner: "Bu Yuyun Winarti"
+        }
+    },
+
+    pembayaran: {
+
+        id_pembayaran: "PB004",
+
+        status_pembayaran: "Belum Lunas"
+    }
+
+});
+
+
+db.transaksi.createIndex(
+    {
+        "staf.id_staf": 1,
+        "pembayaran.status_pembayaran": 1
+    },
+    {
+        name: "idx_staf_status_pembayaran"
+    }
+);
+
+db.transaksi.findOne({
+
+    _id: "TR004"
+
+});
+
+db.transaksi.updateOne(
+
+    { _id: "TR004" },
+
+    {
+        $set: {
+
+            "pembayaran.status_pembayaran": "Lunas"
+
+        }
+    }
+
+);
+
+db.transaksi.findOne({
+
+    _id: "TR004"
+
+});
+
+db.transaksi.deleteOne({
+
+    _id: "TR004"
+
+});
+
+db.transaksi.findOne({
+
+    _id: "TR004"
+
+});
