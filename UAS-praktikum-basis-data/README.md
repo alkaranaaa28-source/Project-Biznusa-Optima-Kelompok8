@@ -37,7 +37,7 @@ Aturan Bisnis (Business Rules) yang Berlaku:
 •	Aturan Pertanggungjawaban Kasir: Setiap transaksi penjualan wajib memiliki nominal total_transaksi yang valid dan tercatat atas nama satu staf kasir yang bertugas (id_staf).
 
 
-3. Penjelasan Struktur Tabel & Relasi
+2. Penjelasan Struktur Tabel & Relasi
    
 Tabel staf_umkm: Menyimpan master data staf kasir dengan kolom id_staf (VARCHAR(10)), nama_staf (VARCHAR(100) NOT NULL), dan id_owner (VARCHAR(10)). Kolom id_staf ditetapkan sebagai Primary Key (PK) karena format kode staf bersifat alfanumerik unik ('ST001', 'ST002', 'ST003'), sedangkan id_owner ditetapkan sebagai Foreign Key (FK) yang merujuk ke owner_umkm(id_owner) untuk menjamin keabsahan hubungan staf dengan pemilik usaha.
 
@@ -45,7 +45,7 @@ Tabel staf_umkm: Menyimpan master data staf kasir dengan kolom id_staf (VARCHAR(
 
 •	Tabel pembayaran: Menyimpan status pelunasan setiap transaksi dengan kolom id_pembayaran (VARCHAR(10)), status_pembayaran (VARCHAR(50) NOT NULL), dan id_transaksi (VARCHAR(10)). Kolom id_pembayaran ditetapkan sebagai Primary Key (PK) ('PB001', 'PB002', 'PB004'), status_pembayaran bertipe VARCHAR(50) untuk menyimpan keterangan pelunasan, dan id_transaksi ditetapkan sebagai Foreign Key (FK) yang merujuk ke transaksi(id_transaksi) agar tidak terjadi data pembayaran yatim (orphan record) tanpa transaksi induk.
 
-5. Pemetaan Skema & Penyesuaian Rancangan
+3. Pemetaan Skema & Penyesuaian Rancangan
    
 Saat rancangan dipetakan dari MySQL (relasional 3NF) ke MongoDB (Document Database — db_biznusa), dilakukan penyesuaian struktur dari tiga tabel terpisah menjadi satu koleksi dokumen terpadu (transaksi) menggunakan pola Embedded Document:
 
